@@ -1,0 +1,83 @@
+Adding a Subagent in OpenClaw
+
+This guide explains how to create and configure a subagent under a main agent in OpenClaw.
+
+1️⃣ Create the subagent folder
+
+All subagents live inside the parent agent folder:
+
+mkdir -p ~/.openclaw/agents/<main-agent-id>/agent/<subagent-id>
+
+Example for a coding subagent:
+
+mkdir -p ~/.openclaw/agents/main/agent/coding-assistant
+2️⃣ Create the subagent agent.json
+
+Inside the subagent folder:
+
+nano ~/.openclaw/agents/<main-agent-id>/agent/<subagent-id>/agent.json
+
+Minimal example:
+
+{
+  "id": "coding-assistant",
+  "name": "Coding Assistant",
+  "model": { "primary": "lama2:latest" },
+  "description": "Subagent that writes, edits, and runs programs based on commands.",
+  "capabilities": ["code", "program", "script", "execute"],
+  "workspace": "/home/rajai/.openclaw/agents/main/agent/coding-assistant/workspace"
+}
+
+Notes:
+
+"id" → unique subagent ID
+"name" → display name
+"model.primary" → local model the subagent uses
+"capabilities" → keywords to help routing from the main agent
+"workspace" → folder where this subagent stores all outputs
+3️⃣ Create the subagent workspace folder
+mkdir -p ~/.openclaw/agents/<main-agent-id>/agent/<subagent-id>/workspace
+This keeps all files, logs, and outputs isolated per subagent
+4️⃣ Add optional skills documentation
+
+Create a skills.md for human-readable description:
+
+nano ~/.openclaw/agents/<main-agent-id>/agent/<subagent-id>/skills.md
+
+Example content:
+
+# Skills
+
+- Write, edit, and debug code in multiple programming languages
+- Execute scripts and programs in supported languages
+- Handle multi-file programming tasks
+- Generate code suggestions and optimizations
+Optional, not required for subagent to function
+5️⃣ Restart OpenClaw
+pkill openclaw
+openclaw start
+Subagent will now be loaded by the main agent
+Logs should show:
+[agent] loaded subagent: <subagent-id> (model: <model-name>)
+6️⃣ Optional: Routing rules in main agent
+
+If you want explicit control over which subagent handles which command, add routing rules in the main agent’s agent.json:
+
+"routing": [
+  { "pattern": ".*code|program|script|run.*", "agent": "coding-assistant" },
+  { "pattern": ".*file|read|write|open|save.*", "agent": "file-assistant" }
+]
+"pattern" → regex to match commands
+"agent" → subagent ID to delegate to
+Overrides automatic capability-based routing
+7️⃣ Testing a subagent
+Send a prompt to the main agent relevant to the subagent’s capabilities:
+"Write a Python function that prints the first 10 Fibonacci numbers"
+The correct subagent handles the task
+Outputs appear in the subagent’s workspace folder, not the main agent’s
+✅ Key Points
+Subagents live inside a parent agent folder
+Each subagent should have its own agent.json and workspace
+Capabilities + optional routing rules determine how the main agent delegates tasks
+skills.md is optional, used for documentation/UI clarity
+Once configured, the main agent automatically discovers all subagents
